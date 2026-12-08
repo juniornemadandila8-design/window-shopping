@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fly Trouble</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html,body{
+  width:100%;
+  height:100%;
+  overflow:hidden;
+}
+
+#bg{
+  position:fixed;
+  inset:0;
+  background:url("background.png") no-repeat center center;
+  background-size:cover;
+  z-index:-5;
+  opacity:1;
+  transition:opacity .7s ease;
+}
+
+#whiteBG{
+  position:fixed;
+  inset:0;
+  background:#bfeeff;
+  opacity:0;
+  z-index:-4;
+  transition:opacity .7s ease;
+}
+
+#skyBG{
+  position:fixed;
+  inset:0;
+  background:#bfeeff;
+  opacity:0;
+  z-index:-3;
+  transition:opacity .7s ease;
+}
+
+#bgReturn{
+  position:fixed;
+  inset:0;
+  background:url("background.png") no-repeat center center;
+  background-size:cover;
+  opacity:0;
+  z-index:-2;
+  transition:opacity .7s ease;
+}
+
+#blackBG{
+  position:fixed;
+  inset:0;
+  background:#000;
+  opacity:0;
+  z-index:-1;
+  transition:opacity .7s ease;
+  pointer-events:none;
+}
+
+#camera{
+  position:fixed;
+  top:0;
+  left:0;
+  width:max-content;
+  height:100vh;
+  display:flex;
+  gap:0;
+  will-change:transform;
+}
+
+.panel{
+  position:relative;
+  width:100vw;
+  height:100vh;
+  flex:0 0 100vw;
+  overflow:hidden;
+  transition:opacity .25s ease, filter .25s ease;
+}
+
+.panel::after{
+  content:"";
+  position:absolute;
+  top:0;
+  right:-1px;
+  width:120px;
+  height:100%;
+  background:linear-gradient(to right, transparent, rgba(255,255,255,.12));
+  pointer-events:none;
+  z-index:30;
+}
+
+.panel::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:120px;
+  height:100%;
+  pointer-events:none;
+  z-index:29;
+}
+
+.panel:nth-child(1)::after{background:linear-gradient(to right, transparent, rgba(255,255,255,.28));}
+.panel:nth-child(2)::before{background:linear-gradient(to right, rgba(255,255,255,.28), transparent);}
+.panel:nth-child(2)::after{background:linear-gradient(to right, transparent, rgba(191,238,255,.45));}
+.panel:nth-child(3)::before{background:linear-gradient(to right, rgba(191,238,255,.45), transparent);}
+.panel:nth-child(3)::after{background:linear-gradient(to right, transparent, rgba(191,238,255,.55));}
+.panel:nth-child(4)::before{background:linear-gradient(to right, rgba(191,238,255,.55), transparent);}
+.panel:nth-child(4)::after{background:linear-gradient(to right, transparent, rgba(255,255,255,.25));}
+.panel:nth-child(5)::before{background:linear-gradient(to right, rgba(255,255,255,.25), transparent);}
+.panel:nth-child(5)::after{background:linear-gradient(to right, transparent, rgba(0,0,0,.55));}
+.panel:nth-child(6)::before{background:linear-gradient(to right, rgba(0,0,0,.55), transparent);}
+
+.video-wrap,
+.image-wrap{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+
+img,video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+.overlay{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+
+.head1,.legs1,
+.head,.arms,.hands,.legs,
+.box,
+.bag-hitbox,
+.page4-hit,
+.page5-hit,
+.music-hit,
+.coffee-hit{
+  position:absolute;
+  pointer-events:auto;
+  cursor:pointer;
+}
+
+.head1{top:47%;left:54%;width:6%;height:10%;}
+.legs1{bottom:8%;left:45%;width:20%;height:13%;}
+
+.head{top:40%;left:27%;width:9%;height:18%;}
+.arms{top:65%;left:35%;width:4%;height:15%;}
+.hands{top:75%;left:19%;width:5%;height:10%;}
+.legs{top:65%;left:32%;width:2%;height:6%;}
+
+.box{
+  width:50px;
+  height:50px;
+  z-index:80;
+  background:transparent;
+  border:none;
+  box-shadow:none;
+  border-radius:12px;
+}
+
+.box.clicked{
+  animation:mysteryClick 0.45s ease;
+}
+
+@keyframes mysteryClick{
+  0%{transform:scale(1);background:rgba(255,255,255,0.1);}
+  50%{transform:scale(1.35);background:rgba(255,255,255,0.45);box-shadow:0 0 35px white;}
+  100%{transform:scale(1);background:transparent;}
+}
+
+.box[data-text="Vision"]{ top:52%; left:70%; }
+.box[data-text="Strength"]{ top:74%; left:36%; }
+.box[data-text="Speed"]{ top:85%; left:72%; }
+.box[data-text="Stealth"]{ top:37%; left:76%; }
+.box[data-text="Agility"]{ top:69%; left:73%; }
+.box[data-text="Focus"]{ top:56%; left:36%; }
+.box[data-text="Power"]{ top:52%; left:76%; }
+.box[data-text="Defense"]{ top:37%; left:70%; }
+
+.tree-hit{left:3%;top:5%;width:20%;height:30%;z-index:80;}
+.fence-hit{left:1%;top:45%;width:80%;height:20%;z-index:80;}
+.ground-hit{left:0%;bottom:1%;width:100%;height:32%;z-index:80;}
+.house-hit{right:1%;top:7%;width:18%;height:55%;z-index:80;}
+.sky-hit{left:28%;top:2%;width:45%;height:30%;z-index:80;}
+
+.fly-hit{left:10%;top:35%;width:15%;height:20%;z-index:80;}
+.wife-hit{right:41%;top:28%;width:12%;height:40%;z-index:80;}
+.kids-hit{left:30%;top:70%;width:30%;height:34%;z-index:80;}
+.dog-hit{right:8%;bottom:20%;width:17%;height:20%;z-index:80;}
+
+#loreReveal{
+  position:fixed;
+  max-width:330px;
+  padding:16px 20px;
+  background:rgba(255,248,220,.96);
+  border:4px solid #111;
+  border-radius:18px;
+  font-family:"Comic Sans MS", cursive;
+  font-weight:bold;
+  font-size:22px;
+  color:#111;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,.28);
+  pointer-events:none;
+  opacity:0;
+  z-index:500;
+  transform:translate(-50%,-50%) scale(.7);
+  transition:opacity .2s ease, transform .25s cubic-bezier(.2,1.4,.4,1);
+}
+
+#loreReveal.show{
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1);
+}
+
+#dogAlert{
+  position:absolute;
+  right:8%;
+  bottom:48%;
+  z-index:180;
+  opacity:0;
+  pointer-events:none;
+  transform:scale(.5);
+  transition:opacity .2s ease, transform .25s ease;
+  text-align:center;
+  font-family:"Comic Sans MS", cursive;
+}
+
+#dogAlert.show{
+  opacity:1;
+  transform:scale(1);
+}
+
+.dog-alert-icon{
+  width:120px;
+  height:auto;
+  display:block;
+  margin:auto;
+  animation:dogAlertBounce .5s ease infinite alternate;
+  filter:drop-shadow(0 0 10px rgba(0,0,0,0.4));
+}
+
+.dog-alert-text{
+  font-size:24px;
+  color:white;
+  text-shadow:none;
+  font-weight:bold;
+}
+
+@keyframes dogAlertBounce{
+  from{transform:translateY(0);}
+  to{transform:translateY(-10px);}
+}
+
+.final-page{
+  position:relative;
+  background:#000;
+}
+
+.stars{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:55%;
+  z-index:90;
+  pointer-events:none;
+  overflow:hidden;
+}
+
+.star{
+  position:absolute;
+  width:7px;
+  height:7px;
+  background:#ffd84d;
+  border-radius:50%;
+  box-shadow:0 0 12px #ffd84d;
+  animation:starFloat 4s infinite ease-in-out;
+}
+
+.star:nth-child(1){left:10%; top:8%; animation-delay:0s;}
+.star:nth-child(2){left:36%; top:18%; animation-delay:.5s;}
+.star:nth-child(3){left:42%; top:7%; animation-delay:1s;}
+.star:nth-child(4){left:48%; top:22%; animation-delay:.2s;}
+.star:nth-child(5){left:54%; top:10%; animation-delay:.8s;}
+.star:nth-child(6){left:60%; top:28%; animation-delay:1.3s;}
+.star:nth-child(7){left:75%; top:14%; animation-delay:.4s;}
+.star:nth-child(8){left:72%; top:24%; animation-delay:1.1s;}
+.star:nth-child(9){left:15%; top:38%; animation-delay:.3s;}
+.star:nth-child(10){left:50%; top:42%; animation-delay:1.4s;}
+.star:nth-child(11){left:62%; top:40%; animation-delay:.7s;}
+.star:nth-child(12){left:85%; top:45%; animation-delay:1.2s;}
+
+@keyframes starFloat{
+  0%,100%{transform:translateY(0) scale(1);opacity:.5;}
+  50%{transform:translateY(-18px) scale(1.4);opacity:1;}
+}
+
+.bag-hitbox{
+  width:50px;
+  height:50px;
+  z-index:100;
+  background:transparent;
+  color:transparent;
+}
+
+.bag-one{left:1%;top:80%;}
+.bag-two{left:44%;top:84%;}
+
+.music-hit{
+  left:33%;
+  top:72%;
+  width:50px;
+  height:50px;
+}
+
+.coffee-hit{
+  left:9%;
+  top:62%;
+  width:80px;
+  height:100px;
+  z-index:130;
+}
+
+.bag-items{
+  position:absolute;
+  z-index:120;
+  pointer-events:none;
+}
+
+.bag-one-items{left:2%;top:80%;}
+.bag-two-items{left:40%;top:80%;}
+
+.bag-item{
+  position:absolute;
+  opacity:0;
+  transform:translateY(0) scale(0);
+  filter:drop-shadow(0 5px 8px rgba(0,0,0,0.35));
+}
+
+.bag-item img{
+  width:180px;
+  height:auto;
+  display:block;
+}
+
+.bag-one-items.active .shoe{animation:bagPopLeft 0.6s ease forwards;}
+.bag-one-items.active .cap{animation:bagPopRight 0.6s ease forwards 0.15s;}
+.bag-two-items.active .jeans{animation:bagPopLeft 0.6s ease forwards;}
+.bag-two-items.active .shirt{animation:bagPopRight 0.6s ease forwards 0.15s;}
+
+@keyframes bagPopLeft{
+  to{opacity:1;transform:translate(-90px,-150px) scale(1);}
+}
+
+@keyframes bagPopRight{
+  to{opacity:1;transform:translate(90px,-150px) scale(1);}
+}
+
+.music-animation{
+  position:absolute;
+  left:32%;
+  top:69%;
+  width:150px;
+  height:100px;
+  z-index:80;
+  pointer-events:none;
+}
+
+.music-note{
+  position:absolute;
+  font-size:18px;
+  color:white;
+  text-shadow:0 0 8px black;
+  animation:noteFloat 2s infinite ease-in-out;
+}
+
+.note-one{left:12px;top:25px;}
+.note-two{left:60px;top:10px;animation-delay:.5s;}
+
+@keyframes noteFloat{
+  0%{opacity:0;transform:translateY(15px) scale(.8);}
+  50%{opacity:1;}
+  100%{opacity:0;transform:translateY(-40px) scale(1.2);}
+}
+
+.coffee-steam{
+  position:absolute;
+  left:9%;
+  top:62%;
+  width:1px;
+  height:0px;
+  z-index:80;
+  pointer-events:none;
+}
+
+.coffee-steam span{
+  position:absolute;
+  bottom:0;
+  width:1px;
+  height:15px;
+  border-left:4px solid rgba(188,188,188,.85);
+  border-radius:50%;
+  opacity:0;
+  animation:steamRise 5.5s infinite ease-in-out;
+}
+
+.coffee-steam span:nth-child(1){ left:10px; }
+.coffee-steam span:nth-child(2){ left:20px; animation-delay:.5s; }
+.coffee-steam span:nth-child(3){ left:30px; animation-delay:1s; }
+
+@keyframes steamRise{
+  0%{opacity:0;transform:translateY(20px) scale(.6);}
+  40%{opacity:1;}
+  100%{opacity:0;transform:translateY(-60px) scale(1.4);}
+}
+
+.click-sparkles{
+  position:absolute;
+  width:90px;
+  height:90px;
+  opacity:0;
+  pointer-events:none;
+  z-index:200;
+}
+
+.click-sparkles span{
+  position:absolute;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:white;
+  box-shadow:0 0 12px white;
+}
+
+.click-sparkles span:nth-child(1){ left:10px; top:30px; }
+.click-sparkles span:nth-child(2){ left:45px; top:5px; }
+.click-sparkles span:nth-child(3){ left:70px; top:40px; }
+.click-sparkles span:nth-child(4){ left:35px; top:70px; }
+
+.click-sparkles.active{
+  animation:sparklePop .6s ease forwards;
+}
+
+@keyframes sparklePop{
+  0%{opacity:0;transform:scale(.4);}
+  40%{opacity:1;transform:scale(1.2);}
+  100%{opacity:0;transform:scale(1.8);}
+}
+
+#abilityReveal{
+  position:fixed;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  opacity:0;
+  z-index:300;
+  transform:translate(-50%,-50%) scale(.4);
+  transition:
+  opacity .18s ease,
+  transform .25s cubic-bezier(.2,1.4,.4,1);
+  filter:drop-shadow(0 0 20px rgba(255,255,255,.9));
+}
+
+#abilityReveal.show{
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1);
+}
+
+.ability-img{
+  width:190px;
+  height:auto;
+  display:block;
+  margin-bottom:-100px;
+}
+
+.ability-text{
+  font-size:25px;
+  color:white;
+  font-family:"Comic Sans MS", cursive;
+  font-weight:bold;
+  text-shadow:0 0 12px rgba(0,0,0,.95);
+  letter-spacing:2px;
+  margin-top:0px;
+}
+
+.tree-leaves{
+  position:absolute;
+  left:4%;
+  top:6%;
+  width:220px;
+  height:220px;
+  z-index:70;
+  pointer-events:none;
+}
+
+.tree-leaves span{
+  position:absolute;
+  width:14px;
+  height:9px;
+  background:#4b8f3a;
+  border-radius:50%;
+  opacity:.8;
+  animation:leafFloat 4s infinite ease-in-out;
+}
+
+.tree-leaves span:nth-child(1){left:20px; top:120px; animation-delay:0s;}
+.tree-leaves span:nth-child(2){left:90px; top:140px; animation-delay:.8s;}
+.tree-leaves span:nth-child(3){left:150px; top:150px; animation-delay:1.4s;}
+.tree-leaves span:nth-child(4){left:60px; top:200px; animation-delay:.4s;}
+
+@keyframes leafFloat{
+  0%{transform:translate(0,0) rotate(0deg);opacity:0;}
+  30%{opacity:1;}
+  100%{transform:translate(45px,70px) rotate(160deg);opacity:0;}
+}
+
+.house-glow{
+  position:absolute;
+  right:7%;
+  top:26%;
+  width:130px;
+  height:90px;
+  background:rgba(255,216,77,.28);
+  border-radius:50%;
+  filter:blur(18px);
+  z-index:65;
+  pointer-events:none;
+  animation:houseGlow 2.5s infinite ease-in-out;
+}
+
+@keyframes houseGlow{
+  0%,100%{opacity:.25;transform:scale(.95);}
+  50%{opacity:.75;transform:scale(1.15);}
+}
+
+.ground-dust{
+  position:absolute;
+  left:35%;
+  bottom:12%;
+  width:250px;
+  height:70px;
+  z-index:65;
+  pointer-events:none;
+}
+
+.ground-dust span{
+  position:absolute;
+  bottom:0;
+  width:10px;
+  height:10px;
+  background:rgba(180,150,95,.5);
+  border-radius:50%;
+  filter:blur(1px);
+  animation:dustMove 3s infinite ease-in-out;
+}
+
+.ground-dust span:nth-child(1){left:20px; animation-delay:0s;}
+.ground-dust span:nth-child(2){left:90px; animation-delay:.6s;}
+.ground-dust span:nth-child(3){left:160px; animation-delay:1.2s;}
+
+@keyframes dustMove{
+  0%{opacity:0;transform:translateY(10px) scale(.6);}
+  40%{opacity:.8;}
+  100%{opacity:0;transform:translateY(-35px) translateX(25px) scale(1.3);}
+}
+
+#p5{
+  width:100vw;
+  height:100vh;
+  object-fit:cover;
+  object-position:center center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="bg"></div>
+<div id="whiteBG"></div>
+<div id="skyBG"></div>
+<div id="bgReturn"></div>
+<div id="blackBG"></div>
+
+<div id="camera">
+
+<div class="panel">
+  <div class="video-wrap">
+    <img id="p1" src="Dpage1.gif">
+    <div class="overlay">
+      <div class="head1"></div>
+      <div class="legs1"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="video-wrap">
+    <img id="p2" src="Dpage2.gif">
+    <div class="overlay">
+      <div class="head"></div>
+      <div class="arms"></div>
+      <div class="hands"></div>
+      <div class="legs"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="video-wrap">
+    <img src="Dpage3.gif">
+    <div class="box" data-img="vision.png" data-text="Vision"></div>
+    <div class="box" data-img="strength.png" data-text="Strength"></div>
+    <div class="box" data-img="speed.png" data-text="Speed"></div>
+    <div class="box" data-img="stealth.png" data-text="Stealth"></div>
+    <div class="box" data-img="agility.png" data-text="Agility"></div>
+    <div class="box" data-img="focus.png" data-text="Focus"></div>
+    <div class="box" data-img="power.png" data-text="Power"></div>
+    <div class="box" data-img="defense.png" data-text="Defense"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="image-wrap">
+    <img id="p4" src="Dpage4.gif">
+
+    <div class="tree-leaves">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="house-glow"></div>
+
+    <div class="ground-dust">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="page4-hit tree-hit" data-lore="Era: After the Great Fly Outbreak. Nature has taken over parts of the town."></div>
+    <div class="page4-hit fence-hit" data-lore="World Rule: Families stay behind fences when the flies become active."></div>
+    <div class="page4-hit ground-hit" data-lore="Location: Sector 12, a quiet district where strange fly activity started."></div>
+    <div class="page4-hit house-hit" data-lore="Home: This is where the family story begins before everything changes."></div>
+    <div class="page4-hit sky-hit" data-lore="Warning: The calm sky hides the danger moving through the town."></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="image-wrap">
+    <img id="p5" src="Dpage5.gif">
+
+    <div id="dogAlert">
+  <img class="dog-alert-icon" src="dog.png">
+  <div class="dog-alert-text">The dog senses danger...</div>
+</div>
+
+    <div class="page5-hit fly-hit"></div>
+    <div class="page5-hit wife-hit"></div>
+    <div class="page5-hit kids-hit"></div>
+    <div class="page5-hit dog-hit"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="image-wrap final-page">
+    <img id="p6" src="Dpage6.gif">
+
+    <div class="stars">
+      <span class="star"></span><span class="star"></span><span class="star"></span>
+      <span class="star"></span><span class="star"></span><span class="star"></span>
+      <span class="star"></span><span class="star"></span><span class="star"></span>
+      <span class="star"></span><span class="star"></span><span class="star"></span>
+    </div>
+
+    <div class="bag-hitbox bag-one" onclick="toggleBagOne()"></div>
+
+    <div class="bag-items bag-one-items" id="bagOneItems">
+      <div class="bag-item shoe"><img src="sneakers.png"></div>
+    </div>
+
+    <div class="bag-hitbox bag-two" onclick="toggleBagTwo()"></div>
+
+    <div class="bag-items bag-two-items" id="bagTwoItems">
+      <div class="bag-item jeans"><img src="jeans.png"></div>
+      <div class="bag-item shirt"><img src="shirt.png"></div>
+    </div>
+
+    <div class="music-animation">
+      <div class="music-note note-one">♪</div>
+      <div class="music-note note-two">♫</div>
+    </div>
+
+    <div class="coffee-steam">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="music-hit" onclick="playPage6Gif('music.gif')"></div>
+    <div class="coffee-hit" onclick="playPage6Gif('coffee.gif')"></div>
+
+    <div class="click-sparkles" id="clickSparkles">
+      <span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div id="abilityReveal"></div>
+<div id="loreReveal"></div>
+
+<script>
+let scrollX = 0;
+let targetX = 0;
+let scrollStopTimer;
+let userIsScrolling = false;
+
+const camera = document.getElementById("camera");
+const bg = document.getElementById("bg");
+const whiteBG = document.getElementById("whiteBG");
+const skyBG = document.getElementById("skyBG");
+const bgReturn = document.getElementById("bgReturn");
+const blackBG = document.getElementById("blackBG");
+const panels = document.querySelectorAll(".panel");
+const totalPanels = panels.length;
+
+function maxScroll(){
+  return window.innerWidth * (totalPanels - 1);
+}
+
+function animate(){
+  targetX = Math.max(0, Math.min(targetX, maxScroll()));
+
+  scrollX += (targetX - scrollX) * 0.07;
+
+  let page = scrollX / window.innerWidth;
+  let progress = page - Math.floor(page);
+
+  let zoom = 1 + Math.sin(progress * Math.PI) * 0.012;
+
+  camera.style.transform = `translateX(${-scrollX}px) scale(${zoom})`;
+  camera.style.transformOrigin = "center center";
+
+  bg.style.backgroundPositionX = `${-scrollX * 0.04}px`;
+  bgReturn.style.backgroundPositionX = `${-scrollX * 0.04}px`;
+
+  panels.forEach((panel,index)=>{
+    let distance = Math.abs(page - index);
+
+    panel.style.opacity = Math.max(0.78, 1 - distance * 0.18);
+    panel.style.filter = `brightness(${Math.max(0.82, 1 - distance * 0.12)})`;
+  });
+
+  if(page < 1.8){
+    bg.style.opacity = 1;
+    whiteBG.style.opacity = 0;
+    skyBG.style.opacity = 0;
+    bgReturn.style.opacity = 0;
+    blackBG.style.opacity = 0;
+  }
+
+  else if(page >= 1.8 && page < 3){
+    bg.style.opacity = 0;
+    whiteBG.style.opacity = 1;
+    skyBG.style.opacity = 0;
+    bgReturn.style.opacity = 0;
+    blackBG.style.opacity = 0;
+  }
+
+  else if(page >= 3 && page < 4){
+    bg.style.opacity = 0;
+    whiteBG.style.opacity = 0;
+    skyBG.style.opacity = 1;
+    bgReturn.style.opacity = 0;
+    blackBG.style.opacity = 0;
+  }
+
+  else if(page >= 4 && page < 5){
+    bg.style.opacity = 0;
+    whiteBG.style.opacity = 0;
+    skyBG.style.opacity = 0;
+    bgReturn.style.opacity = 1;
+    blackBG.style.opacity = 0;
+  }
+
+  else{
+    let fadeAmount = Math.min(1, (page - 5) * 2);
+
+    bg.style.opacity = 0;
+    whiteBG.style.opacity = 0;
+    skyBG.style.opacity = 0;
+
+    bgReturn.style.opacity = 1 - fadeAmount;
+    blackBG.style.opacity = fadeAmount;
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+document.addEventListener("wheel", e=>{
+  e.preventDefault();
+
+  userIsScrolling = true;
+
+  targetX += e.deltaY * 0.95;
+
+  clearTimeout(scrollStopTimer);
+
+  scrollStopTimer = setTimeout(()=>{
+    userIsScrolling = false;
+
+    const pageWidth = window.innerWidth;
+    const pagePosition = targetX / pageWidth;
+    const nearestPage = Math.round(pagePosition);
+
+    const distanceToPage = Math.abs(pagePosition - nearestPage);
+
+    if(distanceToPage < 0.28){
+      targetX = nearestPage * pageWidth;
+    }
+
+  },650);
+
+},{passive:false});
+/* PAGE 1 */
+const p1 = document.getElementById("p1");
+
+function swapGif(src){
+  p1.src = src + "?t=" + new Date().getTime();
+
+  setTimeout(()=>{
+    p1.src = "Dpage1.gif?t=" + new Date().getTime();
+  },2500);
+}
+
+document.querySelector(".head1").onclick = ()=>swapGif("weakness.gif");
+document.querySelector(".legs1").onclick = ()=>swapGif("strength.gif");
+
+/* PAGE 2 */
+const p2 = document.getElementById("p2");
+
+function playGif(src){
+  p2.src = src + "?t=" + new Date().getTime();
+
+  setTimeout(()=>{
+    p2.src = "Dpage2.gif?t=" + new Date().getTime();
+  },2500);
+}
+
+document.querySelector(".head").onclick = ()=>playGif("Intelligence_.gif");
+document.querySelector(".arms").onclick = ()=>playGif("Strength_.gif");
+document.querySelector(".hands").onclick = ()=>playGif("Charisma_.gif");
+document.querySelector(".legs").onclick = ()=>playGif("Patience_.gif");
+
+/* PAGE 3 */
+const abilityReveal = document.getElementById("abilityReveal");
+
+document.querySelectorAll(".box").forEach(box=>{
+  box.onclick = ()=>{
+    const rect = box.getBoundingClientRect();
+
+    box.classList.remove("clicked");
+    void box.offsetWidth;
+    box.classList.add("clicked");
+
+    abilityReveal.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <img class="ability-img" src="${box.dataset.img}">
+        <div class="ability-text">${box.dataset.text}</div>
+      </div>
+    `;
+
+    abilityReveal.style.left = (rect.left + rect.width / 2) + "px";
+    abilityReveal.style.top = (rect.top - 25) + "px";
+
+    abilityReveal.classList.add("show");
+
+    clearTimeout(window.revealTimeout);
+
+    window.revealTimeout = setTimeout(()=>{
+      abilityReveal.classList.remove("show");
+    },1200);
+  };
+});
+
+/* PAGE 4 */
+const loreReveal = document.getElementById("loreReveal");
+
+document.querySelectorAll(".page4-hit").forEach(hit=>{
+  hit.onclick = ()=>{
+    const rect = hit.getBoundingClientRect();
+
+    loreReveal.textContent = hit.dataset.lore;
+
+    loreReveal.style.left = (rect.left + rect.width / 2) + "px";
+    loreReveal.style.top = (rect.top + rect.height / 2) + "px";
+
+    loreReveal.classList.add("show");
+
+    clearTimeout(window.loreTimeout);
+
+    window.loreTimeout = setTimeout(()=>{
+      loreReveal.classList.remove("show");
+    },2200);
+  };
+});
+
+/* PAGE 5 */
+const p5 = document.getElementById("p5");
+
+function playPage5Gif(src, duration = 5000){
+  p5.src = src + "?t=" + new Date().getTime();
+
+  setTimeout(()=>{
+    p5.src = "Dpage5.gif?t=" + new Date().getTime();
+  },duration);
+}
+
+document.querySelector(".fly-hit").onclick = ()=>playPage5Gif("fly.gif", 3900);
+document.querySelector(".wife-hit").onclick = ()=>playPage5Gif("wife.gif", 200);
+document.querySelector(".kids-hit").onclick = ()=>playPage5Gif("kids.gif", 3500);
+document.querySelector(".dog-hit").onclick = ()=>showDogAlert();
+
+function showDogAlert(){
+  const dogAlert = document.getElementById("dogAlert");
+
+  dogAlert.classList.add("show");
+
+  clearTimeout(window.dogAlertTimeout);
+
+  window.dogAlertTimeout = setTimeout(()=>{
+    dogAlert.classList.remove("show");
+  },2500);
+}
+
+/* PAGE 6 */
+const p6 = document.getElementById("p6");
+
+function playPage6Gif(src){
+  p6.src = src + "?t=" + new Date().getTime();
+
+  setTimeout(()=>{
+    p6.src = "Dpage6.gif?t=" + new Date().getTime();
+  },2500);
+}
+
+function toggleBagOne(){
+  const bagOneItems = document.getElementById("bagOneItems");
+
+  bagOneItems.classList.remove("active");
+  void bagOneItems.offsetWidth;
+  bagOneItems.classList.add("active");
+
+  playPage6Gif("sneakers_.gif");
+  showSparkles("2%","80%");
+
+  setTimeout(()=>{
+    bagOneItems.classList.remove("active");
+  },1800);
+}
+
+function toggleBagTwo(){
+  const bagTwoItems = document.getElementById("bagTwoItems");
+
+  bagTwoItems.classList.remove("active");
+  void bagTwoItems.offsetWidth;
+  bagTwoItems.classList.add("active");
+
+  playPage6Gif("clothes_.gif");
+  showSparkles("40%","80%");
+
+  setTimeout(()=>{
+    bagTwoItems.classList.remove("active");
+  },1800);
+}
+
+function showSparkles(x,y){
+  const sparkles = document.getElementById("clickSparkles");
+
+  sparkles.style.left = x;
+  sparkles.style.top = y;
+
+  sparkles.classList.remove("active");
+
+  void sparkles.offsetWidth;
+
+  sparkles.classList.add("active");
+}
+</script>
+
+
+<!-- back to the comic: the two pieces are one idea, so you can move either way between them -->
+<a class="toComic" href="../comic/flytrouble.html">&larr; Back to the comic</a>
+<style>
+@font-face{font-family:'Mansalva'; src:url("Mansalva.woff2") format("woff2"); font-weight:400; font-display:swap;}
+.toComic{position:fixed; left:18px; bottom:18px; z-index:9999; display:inline-block; padding:9px 20px 7px;
+  font-family:'Mansalva','Comic Sans MS',cursive; font-size:20px; color:#000; text-decoration:none;
+  background:#87CEEB; border:2px solid #000; border-radius:12px; box-shadow:3px 3px 0 rgba(0,0,0,.9);
+  animation:toComicNudge 2.6s ease-in-out infinite;}
+.toComic:hover,.toComic:focus-visible{transform:translate(1px,1px); box-shadow:2px 2px 0 rgba(0,0,0,.9); outline:none; animation:none;}
+@keyframes toComicNudge{0%,88%,100%{transform:translateX(0);} 94%{transform:translateX(-5px);}}
+@media (prefers-reduced-motion:reduce){ .toComic{animation:none;} }
+@media (max-width:760px){ .toComic{font-size:16px; padding:8px 14px 6px; left:12px; bottom:12px;} }
+</style>
+</body>
+</html>
+
